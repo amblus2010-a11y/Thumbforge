@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThumbForge AI — Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10121b;color:#f4f4fa;font:16px system-ui}main{max-width:1050px;margin:auto;padding:20px}h1{margin:0;color:#a995ff}p,small{color:#b8bbcf}section{background:#1c2030;border:1px solid #34394d;border-radius:16px;padding:18px;margin:14px 0}label{display:block;margin:12px 0 5px}input,textarea,select,button{font:inherit;border-radius:8px;border:1px solid #444b63;padding:10px;background:#101421;color:white}textarea,input[type=text],select{width:100%}button{cursor:pointer;background:#7354e8;border:0;font-weight:600;margin:8px 5px 0 0}button:disabled{opacity:.5;cursor:wait}.layout{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;align-items:start}canvas{width:100%;height:auto;display:block;border-radius:8px;background:#28334b}.controls{display:flex;gap:12px;flex-wrap:wrap}.controls>*{flex:1;min-width:90px}#status{min-height:1.5em;color:#c6baff} @media(max-width:700px){.layout{grid-template-columns:1fr}}
+</style></head><body><main><h1>ThumbForge AI</h1><p>Generate a background, add your headline and export a thumbnail.</p>
+<div class="layout"><section><label for="prompt">Image prompt</label><textarea id="prompt" rows="4" placeholder="A tiny island hut beside a luxury mansion, bright blue ocean, cinematic lighting"></textarea>
+<small>Describe the scene. Add headline text separately for clearer results.</small>
+<button id="generate">Generate AI image</button><p id="status" role="status"></p>
+<small>Uses Puter AI. Sign-in and available credits may be required; usage is subject to Puter's terms and limits. No API key is stored here.</small>
+<label for="upload">Or upload a photo</label><input type="file" id="upload" accept="image/*">
+<label for="ratio">Format</label><select id="ratio"><option value="wide">YouTube 16:9</option><option value="tall">Shorts 9:16</option></select>
+<label for="headline">Headline</label><input id="headline" type="text" value="$1 VS $250,000" maxlength="70">
+<div class="controls"><div><label for="color">Text colour</label><input id="color" type="color" value="#ffdb39"></div><div><label for="size">Text size</label><input id="size" type="range" min="35" max="150" value="85"></div></div>
+<label><input type="checkbox" id="arrow"> Add red arrow</label>
+<button id="save">Export PNG</button></section>
+<section><h2>Live preview</h2><canvas id="preview" width="1280" height="720"></canvas><p>Generated or uploaded images are cropped to fill the selected format. Drag the headline on the preview to reposition it.</p><button id="center">Reset headline position</button></section></div></main>
+<script src="https://js.puter.com/v2/"></script>
+<script>
+const $=id=>document.getElementById(id), canvas=$('preview'), ctx=canvas.getContext('2d');
+let photo=null, headlineX=.5, headlineY=.06, dragging=false;
+function draw(){
+ const tall=$('ratio').value==='tall'; canvas.width=tall?720:1280; canvas.height=tall?1280:720;
+ const w=canvas.width,h=canvas.height;
+ const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#0a79c9');g.addColorStop(1,'#4b206e');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ if(photo){const s=Math.max(w/photo.naturalWidth,h/photo.naturalHeight),iw=photo.naturalWidth*s,ih=photo.naturalHeight*s;ctx.drawImage(photo,(w-iw)/2,(h-ih)/2,iw,ih);}
+ const text=$('headline').value.trim();
+ if(text){let fs=Number($('size').value);ctx.font=`900 ${fs}px Impact, Arial Black, sans-serif`;while(ctx.measureText(text).width>w*.92&&fs>12){fs--;ctx.font=`900 ${fs}px Impact, Arial Black, sans-serif`;}
+ ctx.textAlign='center';ctx.textBaseline='top';ctx.lineJoin='round';ctx.lineWidth=Math.max(4,fs*.12);ctx.strokeStyle='#111';ctx.fillStyle=$('color').value;ctx.strokeText(text,w*headlineX,h*headlineY);ctx.fillText(text,w*headlineX,h*headlineY);}
+ if($('arrow').checked){ctx.save();ctx.translate(w*.76,h*.39);ctx.rotate(-.35);ctx.fillStyle='#ff263c';ctx.strokeStyle='white';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-85,-20);ctx.lineTo(5,-20);ctx.lineTo(5,-48);ctx.lineTo(70,0);ctx.lineTo(5,48);ctx.lineTo(5,20);ctx.lineTo(-85,20);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();}
+}
+function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
+$('upload').onchange=async e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);try{photo=await loadImage(url);draw();$('status').textContent='Photo loaded.';}catch{ $('status').textContent='Could not load photo.';}finally{URL.revokeObjectURL(url);}};
+$('generate').onclick=async()=>{const prompt=$('prompt').value.trim();if(!prompt){$('status').textContent='Enter an image prompt first.';return;}const b=$('generate');b.disabled=true;$('status').textContent='Generating… sign-in may be requested.';try{if(!window.puter)throw Error('AI service could not load');const img=await puter.ai.txt2img(prompt+', vivid cinematic YouTube thumbnail background, high contrast, realistic lighting, no text or lettering. '+($('ratio').value==='tall'?'Vertical 9:16 composition.':'Wide 16:9 composition.'));if(!img||!img.src)throw Error('No image returned');if(!img.complete || !img.naturalWidth) await img.decode(); photo=img;draw();$('status').textContent='Image generated. You can now edit the headline and export.';}catch(err){$('status').textContent='Generation failed or was cancelled. Check your connection and Puter account/credits, or upload a photo. '+(err.message||'');}finally{b.disabled=false;}};
+['ratio','headline','color','size','arrow'].forEach(id=>$(id).addEventListener('input',draw));
+$('save').onclick=()=>{try{const a=document.createElement('a');a.download='thumbforge.png';a.href=canvas.toDataURL('image/png');a.click();}catch{$('status').textContent='Export failed. Try uploading an image instead.';}};
+canvas.style.touchAction='none';
+function point(e){const r=canvas.getBoundingClientRect();return {x:Math.max(.05,Math.min(.95,(e.clientX-r.left)/r.width)),y:Math.max(.01,Math.min(.9,(e.clientY-r.top)/r.height))};}
+canvas.addEventListener('pointerdown',e=>{if(!$('headline').value.trim())return;const p=point(e);if(Math.abs(p.y-headlineY)>Number($('size').value)/canvas.height+.04)return;dragging=true;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;const p=point(e);headlineX=p.x;headlineY=p.y;draw();});
+canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
+$('center').onclick=()=>{headlineX=.5;headlineY=.06;draw();};
+draw();
+</script></body></html>
