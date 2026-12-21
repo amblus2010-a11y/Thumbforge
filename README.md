@@ -1,2 +1,2 @@
-# Thuumbforge
+# Thumbforge
 Thumbnail maker
