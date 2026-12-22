@@ -1,25 +1,174 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThumbForge — Free Thumbnail Maker</title><meta name="description" content="Create YouTube thumbnails and vertical covers with editable templates, photos and bold text. Export PNG in your browser."><meta name="theme-color" content="#10101c"><style>
-*{box-sizing:border-box}body{margin:0;background:#10101c;color:#f5f4ff;font:16px system-ui,sans-serif}header,main,footer{max-width:1200px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #343449}a{color:#c3b4ff}h1{font-size:clamp(36px,6vw,72px);line-height:1.04;margin:12px 0;letter-spacing:-.055em}h2{margin:0 0 14px}p,small{color:#bbb9d0}button,input,select,textarea{font:inherit}button,select,input,textarea{border:1px solid #46445d;border-radius:10px;padding:10px;background:#202033;color:white}button{cursor:pointer;background:#7453ef;border:0;font-weight:650}button:hover{filter:brightness(1.16)}button:disabled{opacity:.6;cursor:wait}.hero{padding:38px 0 24px}.tag{color:#c6b5ff;font-size:13px;letter-spacing:.15em;font-weight:bold}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.tile{padding:6px;background:#222236;border:1px solid #46445d;text-align:left}.tile canvas{width:100%;height:auto;display:block;border-radius:6px}.tile span{display:block;padding:7px}.tile.active{border:2px solid #b49aff}.panel{background:#191929;border:1px solid #343449;border-radius:18px;padding:18px;margin:16px 0}.studio{display:grid;grid-template-columns:minmax(240px, .8fr) minmax(0,1.4fr);gap:16px;align-items:start}label{display:block;margin:12px 0 5px;font-weight:550}input[type=text],select,textarea,input[type=file]{width:100%}input[type=range]{width:100%}.actions{display:flex;gap:8px;flex-wrap:wrap}.secondary{background:#303047}.preview{position:sticky;top:12px}#canvas{width:100%;height:auto;display:block;border-radius:10px;touch-action:none;background:#282844}#status{min-height:1.5em;color:#d4c6ff}.ad{border:1px dashed #49465f;text-align:center;padding:12px;color:#a9a6bb;font-size:12px;margin:20px 0}.muted{font-size:13px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}footer{border-top:1px solid #343449;color:#bbb9d0;font-size:13px}@media(max-width:760px){.studio{grid-template-columns:1fr}.preview{position:static}header,main,footer{padding:14px}.hero{padding:20px 0}}
-</style></head><body><header><strong>✦ ThumbForge</strong><a href="#studio">Open editor ↓</a></header><main><section class="hero"><div class="tag">FREE THUMBNAIL STUDIO</div><h1>Make your next<br>thumbnail stand out.</h1><p>Choose a template, add your own photos and text, then export a PNG. No account needed for the editor.</p><a href="#templates">Explore templates ↓</a></section>
-<section class="panel" id="templates"><h2>Start with a template</h2><p class="muted">Click a design to load it into the editor.</p><div class="gallery" id="gallery"></div></section>
-<section id="studio"><h2>Thumbnail editor</h2><div class="studio"><div class="panel"><label for="ratio">Canvas format</label><select id="ratio"><option value="wide">YouTube 16:9</option><option value="tall">Vertical 9:16</option></select><label for="headline">Headline</label><input id="headline" type="text" maxlength="90" value="$1 VS $250,000"><div class="two"><div><label for="color">Text colour</label><input type="color" id="color" value="#ffdc38"></div><div><label for="size">Text size</label><input type="range" id="size" min="30" max="180" value="100"></div></div><label for="bg">Background photo</label><input id="bg" type="file" accept="image/*"><label for="person">Foreground photo (optional)</label><input id="person" type="file" accept="image/*"><small>Use a transparent PNG for a cutout. Drag the photo or headline on the preview.</small><label for="scale">Foreground size</label><input id="scale" type="range" min="15" max="100" value="55"><label><input id="arrow" type="checkbox"> Show red arrow</label><div class="actions"><button id="save">Export PNG</button><button class="secondary" id="reset">Reset</button></div><hr><h3>AI background</h3><label for="prompt">Describe your scene</label><textarea id="prompt" rows="3" placeholder="A luxury island mansion beside a tiny hut, blue ocean, cinematic lighting"></textarea><button id="generate">Generate background</button><p class="muted">Optional external Puter AI service. Internet, sign-in and available usage may be required. Subject to provider limits.</p><p id="status" role="status" aria-live="polite"></p></div><div class="panel preview"><h2>Live preview</h2><canvas id="canvas" width="1280" height="720"></canvas><p class="muted">Drag text or foreground photo to reposition. Export at 1280 × 720 or 720 × 1280.</p></div></div></section><div class="ad">Reserved for future advertising</div><section class="panel"><h2>How it works</h2><p>Pick a template, customize the headline and colours, upload images you have permission to use, and export your design. Templates are original graphic backgrounds; AI generation is optional.</p></section></main><footer>ThumbForge · Browser-based thumbnail editor. Uploaded images stay in your browser unless you choose to use an external service.</footer>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThumbForge — Free Thumbnail Maker</title>
+<meta name="description" content="Create free YouTube thumbnails with templates, photos and bold text. No signup required.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10101c;color:white;font-family:Arial,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:20px}
+header{font-size:25px;font-weight:bold;color:#bda4ff}
+h1{font-size:clamp(32px,6vw,65px);margin:20px 0 8px}
+p{color:#bcbcd0;line-height:1.5}
+.panel{background:#1c1c30;padding:20px;border-radius:18px;margin:16px 0}
+input,select,button{font:inherit;border-radius:9px;padding:12px;border:1px solid #484860}
+input,select{background:#111122;color:white;width:100%;margin:6px 0 12px}
+button{background:#7855ef;color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#926fff}
+label{display:block;margin-top:10px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{min-height:75px;border:2px solid #ffffff33}
+.editor{display:grid;grid-template-columns:280px 1fr;gap:20px}
+canvas{width:100%;height:auto;border-radius:12px;background:#222}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+small{color:#aaa}
+@media(max-width:750px){.editor{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>✦ ThumbForge Free</header>
+<main>
+<h1>Make thumbnails for free.</h1>
+<p>No signup. No API key. Create and export directly in your browser.</p>
+
+<section class="panel">
+<h2>Quick thumbnail maker</h2>
+<label>Video title</label>
+<input id="headline" value="$1 VS $250,000">
+<label>Design style</label>
+<select id="style">
+<option value="gaming">Gaming</option>
+<option value="travel">Travel</option>
+<option value="food">Food</option>
+<option value="tech">Technology</option>
+<option value="mystery">Mystery</option>
+<option value="challenge">Challenge</option>
+</select>
+<button id="generate">Generate Design</button>
+</section>
+
+<section class="panel">
+<h2>Templates</h2>
+<div class="gallery" id="gallery"></div>
+</section>
+
+<section class="panel">
+<h2>Thumbnail Editor</h2>
+<div class="editor">
+<div>
+<label>Format</label>
+<select id="ratio">
+<option value="wide">YouTube 16:9</option>
+<option value="tall">Vertical 9:16</option>
+</select>
+<label>Background photo</label>
+<input type="file" id="photo" accept="image/*">
+<label>Headline colour</label>
+<input type="color" id="color" value="#ffffff">
+<label>Text size</label>
+<input type="range" id="size" min="40" max="220" value="110">
+<label><input type="checkbox" id="arrow" style="width:auto"> Add red arrow</label>
+<div class="actions">
+<button id="download">Download PNG</button>
+<button id="reset">Reset</button>
+</div>
+</div>
+<div>
+<canvas id="canvas" width="1280" height="720"></canvas>
+<small>Drag the headline to reposition it.</small>
+</div>
+</div>
+</section>
+<p>ThumbForge Free · Browser-based thumbnail editor</p>
+</main>
 <script>
-const $=id=>document.getElementById(id), c=$('canvas'), ctx=c.getContext('2d');
-const themes=[{name:'Challenge',a:'#007be8',b:'#00d9ca',text:'$1 VS $250,000',color:'#ffdc38',kind:0},{name:'Gaming',a:'#21105d',b:'#ed247e',text:'LEVEL 100',color:'#fff',kind:1},{name:'Travel',a:'#006b9c',b:'#ffb637',text:'ISLAND ADVENTURE',color:'#fff',kind:2},{name:'Tech',a:'#071f45',b:'#06a5c9',text:'AI EXPLAINED',color:'#a9faff',kind:3},{name:'Food',a:'#a91f28',b:'#ff9c24',text:'BEST STREET FOOD',color:'#fff4b0',kind:4},{name:'Mystery',a:'#100d28',b:'#7446ba',text:'THE SECRET',color:'#f8dcff',kind:5}];
-let theme=themes[0],bg=null,person=null,tx=.5,ty=.08,px=.22,py=.56,drag=null,personBox=null,textBox=null;
-function backdrop(g,w,h,t){let grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,t.a);grad.addColorStop(1,t.b);g.fillStyle=grad;g.fillRect(0,0,w,h);g.save();g.globalAlpha=.15;g.fillStyle='#fff';if(t.kind===1||t.kind===3){for(let i=0;i<12;i++){let x=i*w/10;g.fillRect(x,0,w*.012,h);g.fillRect(0,i*h/10,w,h*.008);}}else{for(let i=0;i<14;i++){let a=i*Math.PI/7;g.beginPath();g.moveTo(w*.5,h*.55);g.lineTo(w*.5+Math.cos(a)*w*2,h*.55+Math.sin(a)*h*2);g.lineTo(w*.5+Math.cos(a+.13)*w*2,h*.55+Math.sin(a+.13)*h*2);g.fill();}}g.restore();g.fillStyle='rgba(0,0,0,.15)';g.beginPath();g.moveTo(0,h*.8);g.lineTo(w,h*.55);g.lineTo(w,h);g.lineTo(0,h);g.fill();}
-function headline(g,w,h,txt,col,sz,x,y){if(!txt)return null;let fs=sz;g.save();g.font=`900 ${fs}px Impact, Arial, sans-serif`;while(g.measureText(txt).width>w*.9&&fs>12){fs--;g.font=`900 ${fs}px Impact, Arial, sans-serif`;}g.textAlign='center';g.textBaseline='top';g.lineJoin='round';g.lineWidth=Math.max(4,fs*.12);g.strokeStyle='#17121c';g.fillStyle=col;g.strokeText(txt,x*w,y*h);g.fillText(txt,x*w,y*h);let width=g.measureText(txt).width;g.restore();return {x:x*w-width/2,y:y*h,w:width,h:fs*1.2};}
-function draw(){let tall=$('ratio').value==='tall';let w=tall?720:1280,h=tall?1280:720;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}backdrop(ctx,w,h,theme);if(bg){let s=Math.max(w/bg.width,h/bg.height),iw=bg.width*s,ih=bg.height*s;ctx.drawImage(bg,(w-iw)/2,(h-ih)/2,iw,ih);}personBox=null;if(person){let scale=Math.min(w,h)*Number($('scale').value)/100/Math.max(person.width,person.height),iw=person.width*scale,ih=person.height*scale;personBox={x:px*w-iw/2,y:py*h-ih/2,w:iw,h:ih};ctx.drawImage(person,personBox.x,personBox.y,iw,ih);}textBox=headline(ctx,w,h,$('headline').value,$('color').value,Number($('size').value),tx,ty);if($('arrow').checked){ctx.save();ctx.translate(w*.73,h*.45);ctx.rotate(-.3);ctx.fillStyle='#ff2443';ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-85,-20);ctx.lineTo(0,-20);ctx.lineTo(0,-48);ctx.lineTo(70,0);ctx.lineTo(0,48);ctx.lineTo(0,20);ctx.lineTo(-85,20);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();}}
-function select(t){theme=t;bg=null;person=null;tx=.5;ty=.08;px=.22;py=.56;$('headline').value=t.text;$('color').value=t.color;$('arrow').checked=false;$('bg').value='';$('person').value='';document.querySelectorAll('.tile').forEach((b,i)=>{b.classList.toggle('active',themes[i]===t);b.setAttribute('aria-pressed',String(themes[i]===t));});draw();}
-themes.forEach(t=>{let b=document.createElement('button');b.className='tile';let v=document.createElement('canvas');v.width=320;v.height=180;let g=v.getContext('2d');backdrop(g,320,180,t);headline(g,320,180,t.text,t.color,36,.5,.32);let label=document.createElement('span');label.textContent=t.name;b.append(v,label);b.onclick=()=>{select(t);$('studio').scrollIntoView({behavior:'smooth'});};$('gallery').append(b);});
-['ratio','headline','color','size','scale','arrow'].forEach(id=>$(id).addEventListener('input',draw));
-function load(src){return new Promise((resolve,reject)=>{let im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=reject;im.src=src;});}
-['bg','person'].forEach(id=>$(id).onchange=async e=>{let f=e.target.files[0];if(!f)return;let url=URL.createObjectURL(f);try{let im=await load(url);if(id==='bg')bg=im;else{person=im;px=.22;py=.56;}draw();$('status').textContent='Photo loaded.';}catch{$('status').textContent='Could not open image.';}finally{URL.revokeObjectURL(url);}});
-function pos(e){let r=c.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*c.width,y:(e.clientY-r.top)/r.height*c.height};}function hit(p,b){return b&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;}
-c.onpointerdown=e=>{let p=pos(e);if(hit(p,textBox))drag={type:'text',dx:p.x-tx*c.width,dy:p.y-ty*c.height};else if(hit(p,personBox))drag={type:'person',dx:p.x-px*c.width,dy:p.y-py*c.height};if(drag)c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(!drag)return;let p=pos(e),x=Math.max(.02,Math.min(.98,(p.x-drag.dx)/c.width)),y=Math.max(.01,Math.min(.92,(p.y-drag.dy)/c.height));if(drag.type==='text'){tx=x;ty=y;}else{px=x;py=y;}draw();};c.onpointerup=c.onpointercancel=()=>drag=null;
-$('reset').onclick=()=>{$('size').value=100;$('scale').value=55;$('ratio').value='wide';select(theme);$('status').textContent='Editor reset.';};
-$('save').onclick=()=>{try{c.toBlob(blob=>{if(!blob){$('status').textContent='Export failed.';return;}let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='thumbforge.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);},'image/png');}catch{$('status').textContent='Export failed. Try a local photo.';}};
-let sdk;function puterSDK(){if(window.puter)return Promise.resolve(window.puter);if(!sdk)sdk=new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://js.puter.com/v2/';s.onload=()=>window.puter?resolve(window.puter):reject(Error('Service unavailable'));s.onerror=()=>reject(Error('Could not load AI service'));document.head.append(s);});return sdk;}
-$('generate').onclick=async()=>{let prompt=$('prompt').value.trim();if(!prompt){$('status').textContent='Enter a scene description first.';return;}let b=$('generate');b.disabled=true;$('status').textContent='Connecting to AI service…';try{let api=await puterSDK();let im=await api.ai.txt2img(prompt+', cinematic high contrast thumbnail background, no text or lettering.');if(!im||!im.src)throw Error('No image returned');let loaded=await load(im.src);bg=loaded;draw();$('status').textContent='Background generated.';}catch(err){$('status').textContent='AI generation failed or cancelled. Check sign-in, connection and usage limits. '+(err.message||'');sdk=null;}finally{b.disabled=false;}};
-select(themes[0]);
-</script></body></html>
+const $=id=>document.getElementById(id);
+const canvas=$("canvas"),ctx=canvas.getContext("2d");
+const themes={
+gaming:["#170b4b","#ff237f"],
+travel:["#007ba7","#55e6c1"],
+food:["#a31316","#ffb52e"],
+tech:["#07152f","#00bfff"],
+mystery:["#09051c","#8436b8"],
+challenge:["#ff4b00","#ffd000"]
+};
+let photo=null,px=.5,py=.75,drag=false;
+
+function draw(){
+ const w=canvas.width,h=canvas.height;
+ const colors=themes[$("style").value];
+ const g=ctx.createLinearGradient(0,0,w,h);
+ g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ if(photo){
+  const scale=Math.max(w/photo.width,h/photo.height);
+  const iw=photo.width*scale,ih=photo.height*scale;
+  ctx.drawImage(photo,(w-iw)/2,(h-ih)/2,iw,ih);
+ }
+ ctx.fillStyle="rgba(0,0,0,.18)";
+ ctx.fillRect(0,0,w,h);
+ const text=$("headline").value.toUpperCase();
+ let fs=Number($("size").value);
+ ctx.font="900 "+fs+"px Arial";
+ while(ctx.measureText(text).width>w*.9&&fs>15){
+  fs-=2;ctx.font="900 "+fs+"px Arial";
+ }
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.lineJoin="round";ctx.lineWidth=fs*.12;
+ ctx.strokeStyle="#111";ctx.strokeText(text,px*w,py*h);
+ ctx.fillStyle=$("color").value;ctx.fillText(text,px*w,py*h);
+ if($("arrow").checked){
+  ctx.save();ctx.translate(w*.76,h*.25);
+  ctx.rotate(-.45);ctx.fillStyle="#ff2424";
+  ctx.beginPath();ctx.moveTo(-80,-18);ctx.lineTo(15,-18);
+  ctx.lineTo(15,-45);ctx.lineTo(85,0);ctx.lineTo(15,45);
+  ctx.lineTo(15,18);ctx.lineTo(-80,18);ctx.closePath();
+  ctx.strokeStyle="white";ctx.lineWidth=6;ctx.stroke();ctx.fill();ctx.restore();
+ }
+}
+function format(){
+ const tall=$("ratio").value==="tall";
+ canvas.width=tall?1080:1280;canvas.height=tall?1920:720;draw();
+}
+Object.entries(themes).forEach(([name,colors])=>{
+ const b=document.createElement("button");
+ b.className="tile";b.textContent=name.toUpperCase();
+ b.style.background=`linear-gradient(135deg,${colors[0]},${colors[1]})`;
+ b.onclick=()=>{$("style").value=name;draw()};
+ $("gallery").appendChild(b);
+});
+$("generate").onclick=()=>{px=.5;py=.75;draw()};
+["headline","style","color","size","arrow"].forEach(id=>$(id).addEventListener("input",draw));
+$("ratio").onchange=format;
+$("photo").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{photo=img;URL.revokeObjectURL(url);draw()};
+ img.onerror=()=>URL.revokeObjectURL(url);img.src=url;
+};
+function move(e){
+ const r=canvas.getBoundingClientRect();
+ px=Math.max(.1,Math.min(.9,(e.clientX-r.left)/r.width));
+ py=Math.max(.05,Math.min(.95,(e.clientY-r.top)/r.height));draw();
+}
+canvas.style.touchAction="none";
+canvas.onpointerdown=e=>{drag=true;canvas.setPointerCapture(e.pointerId);move(e)};
+canvas.onpointermove=e=>{if(drag)move(e)};
+canvas.onpointerup=()=>drag=false;
+canvas.onpointercancel=()=>drag=false;
+$("download").onclick=()=>{
+ const a=document.createElement("a");a.download="thumbforge.png";
+ a.href=canvas.toDataURL("image/png");a.click();
+};
+$("reset").onclick=()=>{
+ photo=null;px=.5;py=.75;$("photo").value="";
+ $("headline").value="$1 VS $250,000";$("style").value="challenge";
+ $("color").value="#ffffff";$("size").value=110;
+ $("arrow").checked=false;$("ratio").value="wide";format();
+};
+format();
+</script>
+</body>
+</html>
